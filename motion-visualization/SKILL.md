@@ -1,61 +1,90 @@
 ---
 name: "motion-visualization"
-description: "모션시각화. Turn an existing document, guide, lecture note or product explainer into a motion magazine (swipeable deck or scroll, single HTML) or an explainer video (auto-playing HTML + silent MP4, 16:9 / 9:16), Korean-first. Use when the user asks for a magazine-style manual, a motion visualization, an explainer video or shorts from a document, '매거진으로 만들어줘', '모션시각화', '쇼츠로', or an easy beginner edition. The agent writes only content.json; the bundled template, build.py, check.py and record.py handle design, motion, cognitive-load checks, screen checks and recording. Does not do new research or publish anything."
+description: "모션시각화. Turn a YouTube link, a one-line topic, or a document into an explainer video (auto-playing HTML + silent MP4, 16:9 PPT or 9:16 shorts) or a motion magazine (swipeable single HTML), Korean-first. Use when the user asks for a motion visualization, an explainer video, shorts or a magazine-style guide, '모션시각화', '영상처럼 설명', '쇼츠로', '매거진으로', or a beginner edition. Asks one numbered question set, then works as an orchestrator: script, motion, design, layout, diagrams and real-screen callouts come from companion skills when installed (otherwise built-in defaults), and the bundled engine assembles, checks and records. Does not publish anything."
 ---
 
 # 모션시각화 (motion-visualization)
 
-원본 문서 → 공식 로고·사진 → 좌우로 넘겨 보는(기본) 또는 스크롤하는 움직이는 매거진형 HTML 한 파일. **AI가 쓰는 것은 `content.json` 하나**다. 디자인·동작·점검은 `assets/template.html`, `scripts/build.py`, `scripts/check.py`가 맡는다.
+유튜브·주제·문서 → 움직이는 설명 영상(HTML + MP4) 또는 매거진.
 
-## 결과물 고르기
+**구조 (v0.4.0)**: 모션시각화는 **지휘자 + 엔진**이다.
+- 직접 하는 것: 입구(질문·자료·근거), 엔진(재생·자막·카메라·넘기기·녹화·점검), 조립, 보고.
+- 불러 쓰는 것: 대본·움직임·디자인·구도·도식·실제 화면 주석·효과. 어느 단계에 어느 스킬의 어느 파일을 읽는지는 **`references/orchestration.md`** 한 곳에 있다. 함께 쓰는 스킬은 선택이며, 없으면 같은 문서의 '스킬이 없을 때 기본값'으로 진행한다. 다른 스킬은 읽기만 하고 고치지 않는다.
+- 디자인은 입력마다 새로 짠다. 이전 결과물의 디자인을 복사하지 않는다.
 
-| 형식 | 언제 | 양식 |
+## 경로
+
+| 경로 | 언제 | 쓰는 것 |
 |---|---|---|
-| 매거진(넘겨 보기 기본·스크롤) | 읽고 따라 하는 안내서, 출처·체크리스트가 중요할 때 | `references/content-format.md` |
-| **설명 영상 PPT판** (16:9) | 글을 줄이고 보여 주며 설명할 때, 발표·유튜브 | `references/explainer-format.md` |
-| **설명 영상 숏폼판** (9:16) | 쇼츠·릴스·휴대폰 공유 | 같은 JSON, `--ratio 9:16` |
+| **설명 영상 (기본)** | PPT판 16:9, 숏폼판 9:16 | orchestration.md 1~9단계 → `plan.md` → `design.html`(`references/stage-format.md`) → `scripts/stage_build.py` |
+| 빠른 초안 | 사용자가 "빨리", "초안", "틀대로"라고 할 때만 | 장면 JSON(`references/explainer-format.md`) → `build.py` |
+| 매거진 | 읽고 따라 하는 안내서, 출처·체크리스트가 중요할 때 | `references/content-format.md` → `build.py` |
 
-설명 영상의 장면 구성은 `references/visual-research.md`(인기 강의 연구)를 따른다.
+## 0. 먼저 확인
 
-## 시작 전에 먼저 묻기 (필수)
+1. **다른 스킬이 더 맞는 요청인가?** 음악 홍보 영상, 4:5 캐러셀, 정지 카드뉴스, 학습 상호작용 중심 설명, 도식 한 장 등은 orchestration.md 0절을 본다(그 스킬이 설치돼 있을 때만). 넘기기 전에 한 줄로 확인받는다.
+2. **입력 종류를 구분하고 질문은 `references/intake.md`의 A~F 한 벌만**, 한 메시지로 묻는다.
+   - 선택형 질문 도구가 있으면 쓰고, 없으면 채팅에 번호로. 목적에 맞는 선택지에 '추천'을 표시한다.
+   - 요청에 이미 답이 있으면 뺀다("쇼츠로" = E 숏폼, "PPT로" = E PPT판, "매거진으로" = E 매거진, "영상은 빼고" = F HTML만). "기본"이면 바로 진행한다.
+   - 같은 작업의 다음 편은 앞의 답을 그대로 쓴다.
+   - 답을 기다리는 동안 원본 읽기·자막 받기·로고 찾기는 먼저 해도 된다. 조립·녹화는 답을 받은 뒤에 한다.
 
-작업을 시작하기 전에 **무엇을 어떤 비율로 만들지** 한 번에 묻고, 답을 받은 뒤 시작한다. 여러 형식을 미리 다 만들지 않는다.
+## 진행 순서 (설명 영상)
 
-- 묻는 방법: 에이전트에 선택형 질문 도구가 있으면 그걸 쓰고, 없으면 채팅에 번호로 짧게 묻는다. 질문은 한 번에 모아서 한다.
-- 질문은 **두 개**다. 형식과 비율을 한 질문으로 합쳐, 고르지 않은 형식에만 해당하는 질문이 나가지 않게 한다 (원본 내용·쓰임새에 맞는 선택지 하나에 '추천' 표시):
-  1. **형식**: ① 매거진(넘겨 보는 안내서, HTML) ② 설명 영상 16:9 PPT판 ③ 설명 영상 9:16 숏폼판 ④ 설명 영상 둘 다
-  2. **영상 파일**: ① HTML만 ② HTML + MP4 (매거진이면 장면을 하나씩 넘기는 MP4, 설명 영상이면 자동 재생 MP4)
-- 요청에 이미 형식·비율이 적혀 있으면 그 부분은 다시 묻지 않는다. 예: "쇼츠로"는 설명 영상 9:16, "PPT로"는 16:9, "매거진으로"는 매거진. "영상은 빼고"면 2번도 묻지 않는다.
-- 같은 작업의 다음 편(예: 1일차 다음 2·3일차)은 앞에서 고른 형식을 그대로 쓰고 다시 묻지 않는다.
-- 답을 기다리는 동안 할 수 있는 준비(원본 읽기, 공식 로고 찾기)는 먼저 해 둬도 된다. 조립·녹화는 답을 받은 뒤 한다.
-- 고른 것만 만든다. 둘 다 고르면 같은 JSON으로 두 판을 만든다.
+경로: `<스킬>` = 이 스킬 폴더. 작업 파일(plan.md, design.html, 캡처, shots)은 작업 폴더의 `<주제>/`, 결과물은 결과물 폴더의 `<주제>/`(intake.md 5절). 스크립트는 모두 `<스킬>/scripts/` 안에 있다.
 
-## 진행 순서
+1. **입구·근거.** intake.md 3절로 자료를 모으고, 주장 표(orchestration.md 1b)를 조사메모로 남긴다. 수준은 요청에 없으면 처음 배우는 사람(쉬운 말). 저장 위치는 intake.md 5절.
+2. **읽는 목적.** 장면 3개가 안 되는 내용이면 표 하나나 짧은 답이 더 나은지 먼저 따진다. `references/cognitive-load.md`로 누가 보고 무엇을 알게 되는지 한 줄을 정한다.
+3. **plan.md 채우기.** orchestration.md의 단계 2~6을 차례로 하고, 각 단계에 적힌 파일만 읽어 plan.md 양식을 채운다.
+   - 2 장면표: explainer-video / short-form-video
+   - 3 움직임 표: motion-art-direction
+   - 4 스타일 시트: 사용자가 지정한 디자인 스킬 → 브랜드 → `references/art-direction.md`
+   - 5 구도: shot-composition
+   - 6 부품: 필요한 장면이 있을 때만(도식, 실제 화면, UI 반응)
+   - 스킬끼리 규칙이 부딪히면 orchestration.md '충돌하면' 순서를 따른다. 스킬이 없으면 '스킬이 없을 때 기본값'.
+4. **design.html 작성.** plan.md의 토큰·장면표·구도를 그대로 옮긴다. 엔진 규칙, 예약된 class 이름, **미확인 표시·마지막 출처 장면**은 `references/stage-format.md`. 예시 `examples/stage/dark-tech-agents.html`은 문법 참고용이며 디자인은 복사하지 않는다.
+5. **조립.** `python scripts/stage_build.py design.html -o <주제폴더>/<이름>.html [--ratio 9:16]`. '디자인 점검'·'근거 점검' 경고는 고친다.
+6. **점검.** `check.py <html> --shots <작업폴더>/shots`. 글자 겹침·넘침·자막 위치·길이 경고를 고친다.
+   - 전체 흐름은 `beats-1280.png`(모아보기)로 본다.
+   - 경고 난 비트와 표지·가장 빽빽한 장면·실제 화면 장면은 `beats/NN.jpg`로 크게 본다.
+   - orchestration.md 8절 체크리스트로 점검하고, `references/quality-gate.md`의 설명 영상 점수표로 채점한다. 가장 약한 장면 2개를 한 번 고친다.
+7. **녹화.** F에서 MP4를 골랐을 때만 `scripts/record.py`(`--ratio 16:9`, `--ratio 9:16`, 둘 다면 `--both`).
+   - 기본 해상도는 긴 변 1280px(720p)이다. 게시용 1080p는 `--size 1920`.
+   - 녹화는 영상 길이만큼 걸린다. 백그라운드로 돌리지 말고 제한 시간을 영상 길이의 2배 + 60초 이상으로 둔다.
+   - `ffprobe`로 길이·해상도를 확인하고 한 장면을 뽑아 본다. 영상은 무음이다.
+8. **보고.** 아래 '보고'를 따른다.
 
-1. **입력 확정.** 위 '시작 전에 먼저 묻기'로 형식·비율을 정한다. 원본 문서, 읽을 사람, 수준(전문가판 / 초보자판 / 둘 다). 요청에 없으면 전문가판 하나. "쉽게, 초보, 초등학생"이면 초보자판. 결과는 작업 폴더에 저장.
-2. **핵심 뽑기(머릿속 메모, 채팅에 길게 쓰지 않기).** 결론 한 문장, 맞는/안 맞는 사람, 단계, 주의·금지, 실제 기록, 확인한 것/못 한 것, 원문 예시와 새 아이디어 구분.
-2-1. **읽는 목적 정하기(묻지 않음).** 내용이 장면 3개가 안 되면 표 하나나 짧은 답이 더 나은지 먼저 따져 보고 보고에 적는다. `references/cognitive-load.md`를 읽고 `meta.goal`(누가 읽고 무엇을 정하나)·`purpose`(decide/learn/do)를 적는다. 두 대상 비교면 `sides`로 왼쪽·오른쪽과 색을 고정하고, 첫 장면은 `decide`, 비교는 `compare` 표로 쓴다.
-3. **이미지.** `assets/brands/` 보관함 먼저(공개판에는 상표 파일 대신 받는 곳·규칙을 적은 `sources.json`만 있다). 없으면 `references/image-sourcing.md` 순서로 공식 자료를 받아 보관함에 넣고 `sources.json`을 쓴다. 설명하는 웹사이트 자체의 화면은 `scripts/capture.py`로 찍어 작업 폴더 `assets/`에 둔다(보관함에 넣지 않음).
-4. **옷 고르기.** `paper`(잡지·따뜻한 종이), `calm`(회사·기술 남색), `warm`(생활·요리·교육), `night`(어두운 화면). 브랜드 색이 뚜렷하면 `meta.accent`로 강조색만 바꾼다.
-5. **content.json 작성.** 양식은 `references/content-format.md`. 초보자판은 `references/beginner-rules.md`도 따른다. 둘 다 만들면 파일 두 개(같은 사실, 다른 말).
-6. **조립.** `python <스킬>/scripts/build.py content.json -o <출력폴더>/<이름>.html` → 경고(이미지 없음, 긴 줄표, 모르는 블록, `인지부하:` 반복·단위 섞임·한 칸 두 대상·색 뒤집힘·미확인 위치·장면 수)를 고치고 다시 조립.
-7. **점검.** `check.py <html> --shots <tmp>/shots --full` 한 번. 넘겨 보기 버튼·키·스와이프까지 눌러 본다. 실패 항목만 고친다. 볼 그림은 `slides-sheet.png`(모든 장면 한 장 모아보기)와 `cover-390.png` 두 장.
-   `check.py`가 "장면 안 스크롤 필요" 경고를 내면 그 장면의 항목을 줄이거나 섹션을 나눈 뒤 다시 조립한다. `build.py`의 밀도 경고(블록 4개 이상, 항목 수 초과)도 같은 뜻이다.
-7-1. **설명 영상이면** `check.py`의 `beats-1280.png`(모든 비트 모아보기) 한 장으로 확인한다. 숏폼판을 골랐으면 `build.py --ratio 9:16`으로 HTML을 따로 만든다. MP4를 골랐을 때만 `scripts/record.py`로 만든다(한 판만이면 `--ratio 16:9` 또는 `--ratio 9:16`, 둘 다면 `--both`). 만든 뒤 `ffprobe`로 길이·해상도를 확인한다. 영상은 무음이다.
-7-2. **매거진 MP4를 골랐으면** 같은 `record.py`가 넘겨 보기 HTML을 알아보고 장면마다 `--hold`초(기본 5) 보여 주며 녹화한다. 장면 안에서 스크롤해야 보이는 부분은 영상에 나오지 않으므로, 넘침 경고를 먼저 없앤다. 만든 뒤 한 장면을 `ffmpeg -ss`로 뽑아 확인한다.
-7-3. **여러 편 묶음(시리즈)이면** 각 편의 `meta.series`에 같은 목록을 넣고 자기 편에만 `"current": true`를 준다. 표지와 맨 아래에 편 사이 이동 링크가 생긴다. 파일 이름은 편 번호가 들어간 영문·숫자 위주로 짓는다.
-7-4. **스킬 파일(템플릿·스크립트)을 고쳤으면** `scripts/selftest.py --browser`를 돌려 FAIL 0을 확인한다(`tests/TESTS.md`).
-8. **보고.** 파일 위치, `goal` 한 줄, 품질 점수표와 PASS/FAIL/NOT RUN(`references/quality-gate.md`, 시험 안 한 항목은 만점 금지), 점검 결과(통과/미확인 구분, 남긴 인지부하 경고와 이유), 확인한 것·못 한 것, 그림 출처, 원문과 달라진 점. 대표 캡처 1장을 첨부한다.
+## 진행 순서 (매거진·빠른 초안)
+
+1. **이미지.** `assets/brands/` 보관함 먼저(공개판에는 상표 파일 대신 받는 곳·규칙을 적은 `sources.json`만 있다). 없으면 `references/image-sourcing.md` 순서로 공식 자료를 받아 넣고 `sources.json`을 쓴다. 설명하는 사이트 화면은 `scripts/capture.py`로 찍는다.
+2. **옷 고르기.** `paper`, `calm`, `warm`, `night`. 브랜드 색이 뚜렷하면 `meta.accent`.
+3. **content.json 작성.** 양식은 `references/content-format.md`. 초보자판은 `references/beginner-rules.md`도 따른다. `meta.goal`과 `purpose`를 적고, 두 대상 비교는 `sides`로 고정한다.
+4. **조립.** `python scripts/build.py content.json -o <주제폴더>/<이름>.html`. 경고(이미지 없음, 긴 줄표, 인지부하, 밀도)를 고친다.
+5. **점검.** `check.py <html> --shots <작업폴더>/shots --full`. 매거진은 `slides-sheet.png`와 `cover-390.png`를 본다. 장면 안 스크롤 경고가 나오면 항목을 줄이거나 나눈다.
+6. **매거진 MP4.** 같은 `record.py`가 장면마다 `--hold`초씩 넘기며 녹화한다.
+7. **시리즈.** 각 편 `meta.series`에 같은 목록을 넣고, 자기 편에만 `"current": true`를 준다.
+
+## 보고
+
+- 파일 위치, 한 줄 목적
+- 품질 점수표와 PASS/FAIL/NOT RUN: `references/quality-gate.md`. 시험하지 않은 항목은 만점을 주지 않는다.
+- 점검 결과: 통과와 미확인을 구분한다.
+- plan.md '사용 기록': 예정했던 스킬과 실제로 쓴 스킬, 쓰지 않거나 설치되지 않은 스킬, 실패한 스킬
+- 그림 출처, 원문과 달라진 점
+- 대표 캡처 1장
+
+스킬 파일(엔진·스크립트)을 고쳤으면 `scripts/selftest.py --browser`로 FAIL 0을 확인한다(`tests/TESTS.md`).
 
 ## 실행 환경
 
-- 조립(`build.py`): 파이썬 3 표준 라이브러리만 필요. Pillow가 있으면 큰 그림을 자동으로 줄인다. 출력은 UTF-8로 고정해 한국어 Windows 콘솔에서도 깨지지 않는다.
+- 조립(`build.py`, `stage_build.py`): 파이썬 3 표준 라이브러리만 필요. Pillow가 있으면 큰 그림을 자동으로 줄인다. 출력은 UTF-8로 고정해 한국어 Windows 콘솔에서도 깨지지 않는다.
 - 점검(`check.py`)·캡처(`capture.py`)·녹화(`record.py`): Playwright와 Chrome/Edge/Chromium이 필요하다. 녹화는 시스템 `ffmpeg`도 필요하다. 없으면 `check.py`는 정적 점검만 하고 SKIP을 출력한다. 이때는 "화면 점검 미확인"이라고 알린다.
-- 캡처: `capture.py <주소> -o <작업폴더>/assets/site.png [--nav 2] [--click "버튼 글자"]`. 에이전트 브라우저 캡처가 시간 초과될 때도 쓴다.
-- PowerShell에서 한글이 붙은 파일 이름을 변수로 만들 때 `"$n일차"`처럼 쓰지 않는다(변수 이름으로 읽혀 비어 버림). `"${n}일차"`를 쓴다.
+- 프레임 모아보기: `sheet.py <폴더> -o sheet.png`
 - 여러 파이썬이 섞여 Playwright를 못 찾으면 Playwright가 설치된 파이썬으로 직접 실행하고, 필요하면 `PYTHONHOME`·`PYTHONPATH` 환경 변수를 비운다.
+- PowerShell에서 한글 파일 이름에 변수를 넣을 때는 `"${n}일차"`처럼 쓴다.
 
-**파이썬을 실행할 수 없는 환경이면:** `assets/template.html`을 복사해 `__CONTENT_JSON__` 자리에 content.json을 넣고(`</`는 `<\/`로), `__TITLE__`을 제목으로 바꾼다. 이미지는 `https://` 주소나 data URI로 넣는다. 이 경우 인지부하 경고와 화면 점검은 받을 수 없다.
+**파이썬을 실행할 수 없는 환경이면(매거진):** `assets/template.html`을 복사해 `__CONTENT_JSON__` 자리에 content.json을 넣고(`</`는 `<\/`로), `__TITLE__`을 제목으로 바꾼다. 이미지는 `https://` 주소나 data URI로 넣는다. 이 경우 인지부하 경고와 화면 점검은 받을 수 없다.
+
 ## 피드백을 받으면
 
 `references/quality-gate.md`의 '피드백을 받았을 때' 5단계를 따른다. 사용자 말과 내 추측을 나누고, 고칠 곳 하나와 다음 실험 하나를 제안한다.
@@ -63,7 +92,7 @@ description: "모션시각화. Turn an existing document, guide, lecture note or
 ## 지키는 것
 
 - 원문에 없는 사실·숫자·성공 경험을 만들지 않는다. 미확인은 초보자판에서도 지우지 않는다.
-- `template.html`을 읽지 않는다. content.json을 채팅에 통째로 다시 쓰지 않는다(`references/pitfalls.md`).
-- 로고는 공식 자료만, 변형 금지, 출처 표시. 재구성 화면·AI 그림은 그렇다고 밝힌다.
+- `template.html`을 읽지 않는다. content.json이나 design.html을 채팅에 통째로 다시 쓰지 않는다(`references/pitfalls.md`).
+- 로고는 공식 자료만 쓰고, 변형하지 않고, 출처를 표시한다. 재구성 화면·AI 그림은 그렇다고 밝힌다.
+- 다른 스킬 파일은 고치지 않는다.
 - 파일 만들기까지만 한다. 업로드·공유·게시는 사용자가 따로 요청할 때만.
-- 새 블록이 정말 필요할 때만 템플릿에 추가하고 content-format.md 표를 갱신한다.
