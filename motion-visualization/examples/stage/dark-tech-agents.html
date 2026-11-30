@@ -1,0 +1,255 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap">
+<script type="application/json" id="meta">{"title":"AI 에이전트, 챗GPT와 뭐가 다를까","ratio":"16:9","minBeat":2500}</script>
+<style>
+:root{--bg:#0B0D10;--panel:#11151B;--line:#222A34;--fg:#E9EDF2;--mute:#7D8796;--acc:#B6F24A;--bad:#FF6B5A;--grid:rgba(255,255,255,.035);
+ --sans:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;--mono:"JetBrains Mono",Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--io:cubic-bezier(.65,0,.25,1)}
+#stage{background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/120px 120px,var(--bg);color:var(--fg);font-family:var(--sans)}
+#stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/120px 120px;pointer-events:none}
+.scene{transform:scale(1.015);transition:opacity .5s,transform .9s var(--ease)}
+.scene.cur{transform:none}
+[data-in]{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .6s var(--ease),transform .7s var(--ease),filter .6s}
+[data-in].on{opacity:1;transform:none;filter:none}
+[data-out].off{opacity:.18;filter:grayscale(1)}
+.tag{font:600 22px/1 var(--mono);letter-spacing:.18em;color:var(--mute);text-transform:uppercase}
+.tag b{color:var(--acc);font-weight:600}
+.wrap{position:absolute;inset:150px 160px 230px}
+.P .wrap{inset:230px 80px 420px}
+#prog{position:absolute;left:0;top:0;height:3px;width:calc(var(--p,0)*100%);background:var(--acc);transition:width .4s;z-index:60}
+.sub{bottom:70px}
+.sub span{display:inline-block;font:700 42px/1.45 var(--sans);color:#fff;background:rgba(17,21,27,.82);border:1px solid var(--line);padding:12px 30px;border-radius:14px;max-width:1500px}
+.sub mark{background:none;color:var(--acc)}
+.P .sub{bottom:250px}.P .sub span{font-size:50px;max-width:960px}
+
+/* S1 title */
+.s1 h1{position:absolute;left:160px;top:330px;margin:0;font-weight:900;font-size:150px;line-height:1.05;letter-spacing:-.045em}
+.s1 h1 em{font-style:normal;color:var(--acc)}
+.s1 .q{position:absolute;left:160px;top:660px;font-size:64px;font-weight:300;color:var(--mute);letter-spacing:-.02em}
+.s1 .q i{display:inline-block;width:.06em;height:.9em;background:var(--acc);vertical-align:-.08em;margin-left:10px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.s1 .tag{position:absolute;left:160px;top:250px}
+.P .s1 h1{left:80px;top:560px;font-size:128px}.P .s1 .q{left:80px;top:1010px;font-size:58px}.P .s1 .tag{left:80px;top:470px}
+
+/* S2 same request */
+.s2 .bar{position:absolute;left:260px;right:260px;top:170px;height:110px;border:1px solid var(--line);background:var(--panel);border-radius:18px;display:flex;align-items:center;padding:0 40px;font:500 40px var(--sans)}
+.s2 .bar:before{content:"›";color:var(--acc);font:800 44px var(--mono);margin-right:22px}
+.typed{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;vertical-align:bottom;transition:max-width 1.4s steps(22)}
+.typed.on{max-width:1300px}
+.s2 .col{position:absolute;top:350px;width:640px;height:400px;padding:38px 40px;border-top:2px solid var(--line)}
+.s2 .l{left:260px}.s2 .r{right:260px;border-top-color:var(--acc)}
+.s2 .col .tag{margin-bottom:28px}
+.s2 .reply{font-size:36px;line-height:1.5;color:var(--mute)}
+.s2 .reply b{color:var(--bad);font-weight:700}
+.log{font:500 30px/1.9 var(--mono);color:var(--fg)}
+.log div{opacity:0;transform:translateX(-14px);transition:all .45s var(--ease)}
+.on .log div{opacity:1;transform:none}
+.on .log div:nth-child(2){transition-delay:.35s}.on .log div:nth-child(3){transition-delay:.7s}.on .log div:nth-child(4){transition-delay:1.05s}
+.log span{color:var(--acc)}
+.P .s2 .bar{left:60px;right:60px;top:260px;font-size:38px}.P .s2 .col{width:auto;left:60px;right:60px;height:auto}.P .s2 .l{top:480px}.P .s2 .r{top:860px}
+
+/* S3 kinetic */
+.s3 .line{position:absolute;left:200px;font-weight:900;letter-spacing:-.04em}
+.s3 .old{top:330px;font-size:84px;color:var(--mute)}
+.s3 .old:after{content:"";position:absolute;left:-10px;right:-10px;top:52%;height:6px;background:var(--bad);transform:scaleX(0);transform-origin:left;transition:transform .6s .5s var(--io)}
+.s3 .old.on:after{transform:scaleX(1)}
+.s3 .new{top:500px;font-size:150px}
+.s3 .new em{font-style:normal;color:var(--acc)}
+.P .s3 .line{left:80px}.P .s3 .old{top:620px;font-size:70px}.P .s3 .new{top:800px;font-size:118px;line-height:1.1}
+
+/* S4 staircase */
+.stairs{position:absolute;left:220px;right:220px;bottom:250px;height:560px;display:flex;align-items:flex-end;gap:36px}
+.st{flex:1;border-top:2px solid var(--line);background:linear-gradient(var(--panel),transparent);padding:30px 34px;transition:border-color .4s,background .4s}
+.st:nth-child(1){height:42%}.st:nth-child(2){height:68%}.st:nth-child(3){height:96%}
+.st .n{font:800 100px/1 var(--mono);color:#3A4452;transition:color .4s}
+.st h3{margin:18px 0 8px;font-size:56px;font-weight:900;letter-spacing:-.03em}
+.st p{margin:0;font-size:30px;color:var(--mute)}
+.st.at{border-top-color:var(--acc)}.st.at .n{color:var(--acc)}
+.P .stairs{left:60px;right:60px;top:300px;bottom:auto;height:1100px;flex-direction:column;align-items:stretch;gap:24px}
+.P .st{height:auto!important;flex:1}.P .st:nth-child(1){margin-right:300px}.P .st:nth-child(2){margin-right:150px}
+
+/* S5 terminal */
+.term{position:absolute;left:300px;right:300px;top:170px;height:640px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:70px 64px;font:500 38px/1.6 var(--mono)}
+.term:before{content:"● ● ●";position:absolute;left:28px;top:18px;font-size:16px;letter-spacing:4px;color:var(--line)}
+.term .u{color:var(--fg)}.term .u:before{content:"you › ";color:var(--mute)}
+.term .a{color:var(--mute);margin:10px 0 44px}.term .a:before{content:"llm › ";color:var(--mute)}
+.term .ok{color:var(--acc)}.term .no{color:var(--bad)}
+.P .term{left:60px;right:60px;top:300px;height:auto;font-size:34px;padding:70px 44px}
+
+/* S6 pipeline */
+.pipe{position:absolute;inset:0}
+.pipe svg{position:absolute;inset:0;width:1920px;height:1080px}
+.P .pipe svg{width:1080px;height:1920px}
+.pipe path{fill:none;stroke:var(--line);stroke-width:3}
+.pipe path.draw{stroke:var(--acc);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s var(--io)}
+.pipe path.draw.on{stroke-dashoffset:0}
+.node{position:absolute;width:300px;height:170px;margin:-85px 0 0 -150px;border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:26px 28px}
+.node .tag{font-size:18px}
+.node h4{margin:14px 0 0;font-size:40px;font-weight:800;letter-spacing:-.02em}
+.node img{position:absolute;right:24px;top:22px;width:40px;height:40px}
+.node.at{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 60px rgba(182,242,74,.12)}
+.pulse{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--acc);box-shadow:0 0 24px var(--acc);offset-path:path('M 330 540 L 1590 540');animation:run 2.6s linear infinite;opacity:0;transition:opacity .4s}
+.pulse.on{opacity:1}
+.P .pulse{offset-path:path('M 540 520 L 540 1360')}
+@keyframes run{from{offset-distance:0%}to{offset-distance:100%}}
+.clock{position:absolute;left:960px;top:300px;transform:translateX(-50%);font:800 34px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:10px 26px}
+.P .clock{left:540px;top:330px}
+.flag{position:absolute;left:1220px;top:690px;width:420px;font-size:30px;line-height:1.45;color:var(--bad);border-left:3px solid var(--bad);padding-left:22px}
+.P .flag{left:120px;top:1440px;width:840px}
+
+/* S7 loop */
+.loop{position:absolute;left:960px;top:500px;width:620px;height:620px;margin:-310px 0 0 -310px}
+.P .loop{left:540px;top:820px}
+.loop svg{width:100%;height:100%;overflow:visible}
+.loop circle.ring{fill:none;stroke:var(--line);stroke-width:3}
+.loop circle.prog{fill:none;stroke:var(--acc);stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s var(--io);transform:rotate(-90deg);transform-origin:center}
+.loop circle.prog.on{stroke-dashoffset:0}
+.orb{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--acc);box-shadow:0 0 30px var(--acc);animation:orbit 3.2s linear infinite;opacity:0;transition:opacity .4s}
+.orb.on{opacity:1}
+@keyframes orbit{from{transform:rotate(0) translateY(-310px)}to{transform:rotate(360deg) translateY(-310px)}}
+.core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.core b{font:800 64px var(--mono);letter-spacing:.06em}
+.core span{font-size:28px;color:var(--mute)}
+.step{position:absolute;width:360px;text-align:center}
+.step h4{margin:0;font-size:52px;font-weight:900;color:var(--mute);transition:color .4s}
+.step p{margin:8px 0 0;font-size:30px;color:var(--mute);line-height:1.4}
+.step.at h4{color:var(--acc)}.step.at p{color:var(--fg)}
+.k1{left:780px;top:70px}.k2{left:1430px;top:640px}.k3{left:130px;top:640px}
+.P .k1{left:360px;top:250px}.P .k2{left:600px;top:1230px}.P .k3{left:120px;top:1230px}
+
+/* S8 team */
+.team{position:absolute;left:200px;right:200px;top:250px;display:flex;justify-content:space-between}
+.mem{width:400px}
+.mem .av{width:120px;height:120px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 40px var(--mono);color:var(--acc);background:var(--panel)}
+.mem h4{margin:30px 0 10px;font-size:54px;font-weight:900}
+.mem p{margin:0;font-size:30px;color:var(--mute)}
+.bub{position:absolute;top:590px;font:500 28px var(--mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:16px 22px;border-radius:16px 16px 16px 4px}
+.s8 .bub1{left:330px}.s8 .bub2{left:860px}
+.P .team{left:80px;right:80px;top:300px;flex-direction:column;gap:110px}.P .mem{display:flex;gap:40px;align-items:center;width:auto}.P .mem h4{margin:0 0 6px}
+.P .bub{left:240px!important;font-size:30px}.P .s8 .bub1{top:600px}.P .s8 .bub2{top:1000px}
+
+/* S9 summary */
+.rows{position:absolute;left:220px;right:220px;top:250px}
+.row{display:grid;grid-template-columns:360px 1fr;align-items:baseline;padding:34px 0;border-top:1px solid var(--line)}
+.row .tag{font-size:26px}
+.row h3{margin:0;font-size:76px;font-weight:900;letter-spacing:-.035em}
+.row:last-child h3 em{font-style:normal;color:var(--acc)}
+.P .rows{left:80px;right:80px;top:340px}.P .row{grid-template-columns:1fr;gap:14px;padding:40px 0}.P .row h3{font-size:72px}
+
+/* S10 credits */
+.cred{position:absolute;left:220px;right:220px;top:300px;font-size:36px;line-height:1.7;color:var(--mute)}
+.cred h2{margin:0 0 40px;font-size:72px;color:var(--fg);letter-spacing:-.03em}
+.cred b{color:var(--fg)}
+.P .cred{left:80px;right:80px;top:420px;font-size:36px}
+</style>
+
+<section class="scene s1" data-beats='["요즘 빅테크가 모두 말하는 **AI 에이전트**","챗GPT와 뭐가 다른지 볼게요"]'>
+  <div class="cam">
+    <div class="tag" data-in="0"><b>AI AGENT</b> · 6분 요약</div>
+    <h1 data-in="0">챗GPT와<br><em>AI 에이전트</em>,</h1>
+    <div class="q" data-in="1">뭐가 다를까?<i></i></div>
+  </div>
+</section>
+
+<section class="scene s2" data-beats='["같은 부탁을 해 볼게요","일반 AI는 **못 한다**거나 지어내요","에이전트는 **스스로** 데이터를 가져와요"]'>
+  <div class="cam">
+    <div class="bar"><span class="typed" data-in="0">내 채널 분석해서 다음 기획안 만들어 줘</span></div>
+    <div class="col l" data-in="1" data-out="2">
+      <div class="tag">일반 AI</div>
+      <div class="reply">채널 데이터에 접근할 수 없어서 <b>직접 분석은 어려워요</b>. 대신 일반적인 기획 팁을 드릴게요…</div>
+    </div>
+    <div class="col r" data-in="2">
+      <div class="tag"><b>AI 에이전트</b></div>
+      <div class="log"><div><span>→</span> 채널 데이터 가져오기</div><div><span>→</span> 반응 좋은 영상 패턴 찾기</div><div><span>→</span> 기획안 초안 쓰기</div><div><span>✓</span> 결과 전달</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene s3" data-beats='["이제는 **목표만** 말하면 결과가 와요"]'>
+  <div class="cam">
+    <div class="line old" data-in="0">질문하면 → 답을 준다</div>
+    <div class="line new" data-in="0" style="transition-delay:.9s">목표를 주면<br>→ <em>결과를 낸다</em></div>
+  </div>
+</section>
+
+<section class="scene s4" data-beats='["AI는 **세 단계**로 발전했어요","1단계 **LLM**, 묻는 말에 답해요","2단계 **워크플로**, 정해진 순서대로","3단계 **에이전트**, 스스로 판단해요"]'>
+  <div class="cam">
+    <div class="tag" style="position:absolute;left:220px;top:160px" data-in="0"><b>LEVEL</b> 1 → 3</div>
+    <div class="stairs">
+      <div class="st" data-in="0" data-at="1"><div class="n">01</div><h3>LLM</h3><p>묻는 말에 답한다</p></div>
+      <div class="st" data-in="0" data-at="2"><div class="n">02</div><h3>워크플로</h3><p>정해진 순서대로 한다</p></div>
+      <div class="st" data-in="0" data-at="3"><div class="n">03</div><h3>에이전트</h3><p>스스로 판단한다</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene s5" data-beats='["1단계 LLM은 **글쓰기**는 잘해요","하지만 내 일정은 **몰라요**"]'>
+  <div class="cam">
+    <div class="term">
+      <div data-in="0"><div class="u">거래처에 보낼 메일 초안 써 줘</div><div class="a"><span class="ok">✓</span> 안녕하세요, 지난 회의에서…</div></div>
+      <div data-in="1"><div class="u">내 다음 미팅 언제야?</div><div class="a"><span class="no">✗</span> 일정 정보에 접근할 수 없어요</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene s6" data-beats='["2단계는 AI에게 **정해진 순서**를 줘요","시트의 뉴스를 **퍼플렉시티**가 요약하고","**클로드**가 글을 써서 올려요","**매일 아침 8시**에 자동으로 돌아요","글이 별로면? **사람이** 고쳐야 해요"]' data-cam='{"4":[1170,600,1.35]}'>
+  <div class="cam">
+    <div class="tag" style="position:absolute;left:220px;top:160px" data-in="0"><b>WORKFLOW</b> · n8n · Make</div>
+    <div class="pipe">
+      <svg viewBox="0 0 1920 1080"><path d="M 330 540 L 1590 540"/><path class="draw" pathLength="1" d="M 330 540 L 960 540" data-in="1"/><path class="draw" pathLength="1" d="M 960 540 L 1590 540" style="transition-delay:.2s" data-in="2"/></svg>
+      <div class="pulse" data-in="3"></div>
+      <div class="node" style="left:330px;top:540px" data-in="0" data-at="1"><div class="tag">01 입력</div><h4>구글 시트</h4></div>
+      <div class="node" style="left:750px;top:540px" data-in="1" data-at="1"><div class="tag">02 요약</div><h4>퍼플렉시티</h4></div>
+      <div class="node" style="left:1170px;top:540px" data-in="2" data-at="2,4"><img src="brand:anthropic/claude-spark-clay.svg" alt=""><div class="tag">03 글쓰기</div><h4>클로드</h4></div>
+      <div class="node" style="left:1590px;top:540px" data-in="2"><div class="tag">04 게시</div><h4>LinkedIn</h4></div>
+      <div class="clock" data-in="3">매일 08:00 자동</div>
+      <div class="flag" data-in="4">글이 재미없어도 그대로 올라감<br>→ 사람이 고쳐야 한다</div>
+    </div>
+  </div>
+</section>
+
+<section class="scene s7" data-beats='["3단계는 **판단**까지 대신해요","추론: 뉴스는 **시트에서** 찾자","행동: 모으고 요약하고 **글까지**","개선: 재미없네? **다른 스타일로**","만족할 때까지 **스스로 반복**해요"]'>
+  <div class="cam">
+    <div class="loop">
+      <svg viewBox="0 0 620 620"><circle class="ring" cx="310" cy="310" r="300"/><circle class="prog" cx="310" cy="310" r="300" pathLength="1" data-in="4"/></svg>
+      <div class="orb" data-in="4"></div>
+      <div class="core" data-in="0"><b>AGENT</b><span>목표: 재미있는 게시글</span></div>
+    </div>
+    <div class="step k1" data-in="1" data-at="1"><h4>추론</h4><p>어디서 찾을까?</p></div>
+    <div class="step k2" data-in="2" data-at="2"><h4>행동</h4><p>모으고 · 요약 · 작성</p></div>
+    <div class="step k3" data-in="3" data-at="3"><h4>개선</h4><p>별로면 다시</p></div>
+  </div>
+</section>
+
+<section class="scene s8" data-beats='["에이전트끼리 **팀**을 짜기도 해요","**리서처**가 찾고 **라이터**가 써요","**에디터**가 다듬어 완성해요"]'>
+  <div class="cam">
+    <div class="tag" style="position:absolute;left:200px;top:150px" data-in="0"><b>MULTI-AGENT</b> · CrewAI · AutoGen</div>
+    <div class="team">
+      <div class="mem" data-in="0"><div class="av">R</div><div><h4>리서처</h4><p>자료를 찾는다</p></div></div>
+      <div class="mem" data-in="1"><div class="av">W</div><div><h4>라이터</h4><p>초안을 쓴다</p></div></div>
+      <div class="mem" data-in="2"><div class="av">E</div><div><h4>에디터</h4><p>다듬고 확정한다</p></div></div>
+    </div>
+    <div class="bub bub1" data-in="1">"자료 5개 찾았어"</div>
+    <div class="bub bub2" data-in="2">"도입부만 고쳐 줘"</div>
+  </div>
+</section>
+
+<section class="scene s9" data-beats='["세 단계를 **한 줄씩** 정리하면","일하는 방식이 **여기서** 갈려요"]'>
+  <div class="cam">
+    <div class="rows">
+      <div class="row" data-in="0"><div class="tag">01 LLM</div><h3>물으면 답한다</h3></div>
+      <div class="row" data-in="0" style="transition-delay:.25s"><div class="tag">02 워크플로</div><h3>시킨 대로 한다</h3></div>
+      <div class="row" data-in="1"><div class="tag"><b>03 에이전트</b></div><h3><em>목표를 이룬다</em></h3></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene s10" data-beats='["출처는 원본 영상이에요"]'>
+  <div class="cam">
+    <div class="cred" data-in="0">
+      <h2>출처</h2>
+      <b>홍아린 AI</b> · 「제발 챗GPT만 쓰지 마세요. AI 에이전트 핵심 총정리」<br>
+      youtube.com/watch?v=MkScRelUMhQ<br><br>
+      원본 영상의 내용을 다시 설명한 요약입니다. 원본 화면은 쓰지 않았고, 화면 예시(메일·채널 분석 대화)는 이해를 돕기 위해 다시 그렸습니다.
+    </div>
+  </div>
+</section>
