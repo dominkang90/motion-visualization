@@ -17,6 +17,25 @@
 
 ---
 
+## v0.4.0에서 달라진 것
+
+**지휘자 + 엔진 구조.** 설명 영상의 디자인을 정해진 틀에 내용만 갈아 끼우지 않고, 입력마다 새로 짭니다. 대본·움직임·디자인·구도·도식은 함께 쓰는 스킬이 있으면 불러 쓰고, 없으면 기본값으로 진행합니다.
+
+| 무엇 | 설명 |
+|---|---|
+| 입구 질문 한 벌 | 유튜브 링크·주제 한 줄·문서를 자동으로 구분하고, 용도·상업 이용·조사처·목적·형식·MP4 여부를 번호 질문으로 한 번에 묻습니다(`references/intake.md`) |
+| 자유 디자인 엔진 | `design.html`(CSS + 장면)만 쓰면 `stage_build.py`가 재생·자막·넘기기·카메라 확대·녹화를 붙입니다(`assets/stage.js`, `references/stage-format.md`) |
+| 지휘 문서 | 단계마다 어느 스킬의 어느 파일을 읽는지, 규칙이 부딪히면 무엇이 이기는지, 스킬이 없을 때 기본값(`references/orchestration.md`) |
+| 화면 방향표 | 방향 8가지와 영상 한 장면 규칙(`references/art-direction.md`) |
+| 점검 추가 | `check.py`가 글자끼리 겹침, 상자·화면 밖 넘침, 9:16 자막 위험영역(아래 320px), 목표 길이 초과를 경고하고 비트별 큰 캡처(`beats/NN.jpg`)를 저장. `stage_build.py`는 마지막 출처 장면이 없으면 경고 |
+| 설명 영상 점수표 | 자동 재생 영상에 맞게 '상호작용' 대신 '흐름·움직임'(`references/quality-gate.md`) |
+| 프레임 모아보기 | `scripts/sheet.py`로 영상 프레임을 한 장에 |
+| 자체 시험 | 일부러 틀린 자유 디자인 파일로 경고가 나는지까지 확인(PASS 25 / FAIL 0) |
+
+<p align="center"><img src="docs/stage-example.png" alt="자유 디자인 예시: 다크 테크 방향의 AI 에이전트 설명 영상, 모든 비트 모아보기" width="100%"></p>
+
+> 예시는 `examples/stage/dark-tech-agents.html`(유튜브 영상 내용을 다시 설명한 것, 원본 화면은 쓰지 않음, 마지막 장면에 출처). 엔진 문법 참고용입니다.
+
 ## v0.3.0에서 달라진 것
 
 [Visual Intelligence v8](https://github.com/dominkang90/visual-intelligence-v8)의 품질 기준을 적용했습니다.
