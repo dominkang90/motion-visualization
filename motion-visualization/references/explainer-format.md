@@ -14,6 +14,8 @@
 - **비트(beat)** = 자막 한 줄이 바뀌는 순간. 장면 안에서 비트마다 하나씩 더 보여 준다. 비트가 없으면 장면 하나 = 비트 하나.
 - **자막**: 한 줄 24자 안팎(34자 넘으면 경고). `**말**`은 노랑 강조. 길이로 재생 시간이 자동 계산된다(최소 2.3초). `dur`(ms)로 직접 지정 가능.
 - 화면 글자는 자막 외 **장면당 3~4덩어리**까지. 설명 문장은 자막으로 보내고 화면에는 낱말·그림만.
+- 장면 공통 필드: `only`("16:9"/"9:16", 그 판에서만 보임), `unverified`, `dur`(ms).
+- build 노드 `at:[x,y]`는 도식 영역 안 비율(0~1, 왼쪽 위 기준). 생략하면 가로판은 한 줄, 숏폼판은 세로 한 줄로 자동 배치. 링크 4번째 값 `"flow"`는 선이 흐르는 점선(진행 중 표시).
 - 아이콘: `"@이미지키"` 또는 내장 이름 `user phone laptop folder file mail calendar chat bot db cloud gear check x lock key search bolt note box clock star warn code home out`.
 
 ## 장면 종류
@@ -30,6 +32,9 @@
 | focus | img, caption, beats[{zoom:[x,y,w,h], box:[x,y,w,h], label}] | 실제 화면 확대·집중 조명·말풍선. 좌표는 이미지 비율(0~1) |
 | map | rows[[질문/상황, 개념/답]] | 상황 → 답 짝 맞추기 |
 | end | title, points[] | 요약 3개 + 다음 행동 |
+| credits | title, rows[](출처 한 줄씩, `**강조**`), note(예: "비상업 공유용") | 마지막 출처 장면 |
+
+모든 장면에 `"unverified": true`(또는 문구)를 붙이면 오른쪽 위에 "미확인" 도장이 찍힌다.
 
 ## 좋은 순서 (연구한 인기 강의 공통)
 

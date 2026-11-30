@@ -93,3 +93,9 @@ diagram에서 `hub` 카드의 `chip`도 순번에 넣는다(예: `"3 · 핵심"`
 내용에 없는 블록은 빼고, 짧은 문서는 5~7섹션이면 충분하다.
 
 예시: `examples/pickle-beginner.json`(초보자판 14섹션), `examples/skill-guide.json`(전문가판 7섹션, calm 옷).
+
+## 자주 걸리는 것
+
+- 글자가 `@`로 **시작**하면 이미지 참조로 읽힌다(예: `@anthropic-ai/claude-code`). 글 첫머리 `@`는 `&#64;`로 쓴다. 문장 중간의 `@`는 괜찮다.
+- `words` 블록은 `"dark": true` 섹션 안에 둔다(밝은 섹션에서는 대비가 부족). 반대로 dark 섹션에 `callout`을 두지 않는다.
+- `kicker`에 번호(01, 1단계)를 쓰지 않는다. 섹션 번호가 자동으로 붙어 겹친다.
