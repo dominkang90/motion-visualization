@@ -32,6 +32,7 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--ratio", default=None, help="override meta.ratio")
     ap.add_argument("--size", type=int, default=1280, help="long edge in px")
+    ap.add_argument("--both", action="store_true", help="설명 영상: PPT판(16:9) + 숏폼판(9:16) 두 개를 -ppt / -shorts 이름으로")
     ap.add_argument("--hold", type=float, default=5.0, help="magazine deck: seconds per scene")
     a = ap.parse_args()
     tail = None

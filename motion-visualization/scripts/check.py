@@ -128,6 +128,34 @@ def static(html):
     return res
 
 
+OVERLAP = """() => { const ns = [...document.querySelectorAll('.scene:not(.leave) .node.on')].map(n => n.getBoundingClientRect()); let c = 0;
+  for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) { const a = ns[i], b = ns[j];
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 4 && h > 4) c++; } return c; }"""
+
+STAGE_LINT = """() => {
+  const st = document.getElementById('stage'); const sc = document.querySelector('.scene.cur');
+  const o = {clash: [], spill: [], sub: false};
+  if (!st || !sc) return o;
+  const SR = st.getBoundingClientRect(); const k = SR.width / (document.documentElement.classList.contains('P') ? 1080 : 1920);
+  const hidden = el => { for (let e = el; e && e !== sc; e = e.parentElement) { const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.3) return true;
+      if (e.hasAttribute('data-in') && !e.classList.contains('on')) return true; } return false; };
+  const leaves = [...sc.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && !hidden(e) && !e.closest('svg'));
+  const name = e => (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : e.tagName.toLowerCase()) + ':' + e.textContent.trim().slice(0, 10);
+  const rs = leaves.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); });
+  for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
+    if (leaves[i].contains(leaves[j]) || leaves[j].contains(leaves[i])) continue;
+    const a = rs[i], b = rs[j]; const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (w > 6 * k && h > 6 * k) o.clash.push(name(leaves[i]) + ' / ' + name(leaves[j])); }
+  const cam = sc.querySelector('.cam'); const moved = cam && cam.style.transform && cam.style.transform !== 'none';
+  leaves.forEach((e, i) => { const cs = getComputedStyle(e); const r = rs[i];
+    if (cs.display !== 'inline' && e.clientWidth > 0 && e.scrollWidth > e.clientWidth * 1.03 + 3 && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') o.spill.push(name(e) + ' 상자 넘침');
+    else if (!moved && (r.left < SR.left - 2 || r.right > SR.right + 2 || r.top < SR.top - 2 || r.bottom > SR.bottom + 2) && r.width > 0) o.spill.push(name(e) + ' 화면 밖'); });
+  const sb = document.querySelector('#sub.on span');
+  if (sb && document.documentElement.classList.contains('P')) { const r = sb.getBoundingClientRect(); o.sub = (SR.bottom - r.bottom) < 320 * k; }
+  return o;
+}"""
 TO_EL = """(sel) => { const el = document.querySelector(sel); if (window.MV && MV.go && el) { const s = el.closest('.slide'); if (s) MV.go(+s.dataset.i); } }"""
 
 JS_PROBE = """() => {
@@ -179,15 +207,39 @@ def browser(path, shots):
                 if r["missing"]:
                     res.append(("WARN", tag + " 빈 이미지 자리 %d개" % r["missing"]))
                 if r["mode"] == "explainer":
-                    res.append(("OK", tag + " 설명 영상 %d비트, 예상 길이 %.0f초" % (r["beats"], pg.evaluate("MVX.total()") / 1000)))
+                    total_s = pg.evaluate("MVX.total()") / 1000
+                    port = pg.evaluate("document.documentElement.classList.contains('P')")
+                    lo, hi = (45, 65) if port else (120, 190)  # 넘을 때만 경고(짧은 것은 허용)
+                    res.append(("OK" if total_s <= hi else "WARN", tag + " 설명 영상 %d비트, 예상 길이 %.0f초 (기본 목표 %s %d~%d초, intake 4절)" % (r["beats"], total_s, "숏폼" if port else "PPT", lo, hi)))
                     if w == 1280:
                         pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(400)
                         pg.keyboard.press("ArrowLeft"); pg.wait_for_timeout(400)
                     if shots and (FULL or w == 1280):
                         imgs = []
+                        clash = []
+                        tclash, spill, subbad = {}, {}, []
                         for k in range(r["beats"]):
                             pg.evaluate("i => MVX.go(i)", k); pg.wait_for_timeout(1200)
                             imgs.append(base64.b64encode(pg.screenshot(type="jpeg", quality=68)).decode())
+                            bd = os.path.join(shots, "beats"); os.makedirs(bd, exist_ok=True)
+                            with open(os.path.join(bd, "%02d.jpg" % (k + 1)), "wb") as fb:
+                                fb.write(base64.b64decode(imgs[-1]))
+                            n_ov = pg.evaluate(OVERLAP)
+                            if n_ov:
+                                clash.append(k + 1)
+                            lt = pg.evaluate(STAGE_LINT)
+                            for it in lt["clash"]:
+                                tclash.setdefault(k + 1, it)
+                            for it in lt["spill"]:
+                                spill.setdefault(k + 1, it)
+                            if lt["sub"]:
+                                subbad.append(k + 1)
+                        res.append(("WARN" if clash else "OK", tag + " 구조도 노드 겹침 " + ("%d비트: %s" % (len(clash), clash[:8]) if clash else "없음")))
+                        res.append(("WARN" if tclash else "OK", tag + " 글자끼리 겹침 " + ("%d비트: %s" % (len(tclash), ", ".join("%d비트 %s" % kv for kv in list(tclash.items())[:4])) if tclash else "없음")))
+                        res.append(("WARN" if spill else "OK", tag + " 글자 넘침·잘림 " + ("%d비트: %s" % (len(spill), ", ".join("%d비트 %s" % kv for kv in list(spill.items())[:4])) if spill else "없음")))
+                        if subbad:
+                            res.append(("WARN", tag + " 9:16 자막이 아래 320px 안(플랫폼 버튼에 가림) %d비트: %s" % (len(subbad), subbad[:8])))
+                        res.append(("OK", "비트별 큰 캡처 " + os.path.join(shots, "beats") + " (경고 난 비트는 여기서 크게 본다)"))
                         cols = 4 if w == 1280 else 6
                         sheet = b.new_page(viewport={"width": 1600, "height": 900})
                         sheet.set_content("<style>body{margin:0;padding:12px;background:#222;color:#ccc;font:600 13px sans-serif}div{display:grid;grid-template-columns:repeat(%d,1fr);gap:10px}img{width:100%%;display:block;border-radius:6px}</style><div>" % cols + "".join('<figure style="margin:0"><img src="data:image/jpeg;base64,%s">%d</figure>' % (x, n + 1) for n, x in enumerate(imgs)) + "</div>")

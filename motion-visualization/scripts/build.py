@@ -19,7 +19,7 @@ for _s in (sys.stdout, sys.stderr):  # Korean Windows consoles default to cp949
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "assets", "template.html")
 EXPLAINER = os.path.join(HERE, "..", "assets", "explainer.html")
-SCENES = {"title", "chapter", "kinetic", "build", "compare", "list", "focus", "doc", "map", "end"}
+SCENES = {"title", "chapter", "kinetic", "build", "compare", "list", "focus", "doc", "map", "end", "credits"}
 DEFAULT_LIB = os.path.join(HERE, "..", "assets", "brands")
 BLOCKS = {"verdict", "scenes", "diagram", "chips", "callout", "dict", "folders", "rules", "steps", "words",
           "lanes", "timing", "annotated", "cases", "safety", "pull", "faq", "agenda", "checklist", "ledger",
@@ -97,6 +97,14 @@ def lint_explainer(c, warn):
             warn.append("필수: 장면 %d 모르는 type '%s'" % (i + 1, t))
         if t == "build" and not s.get("nodes"):
             warn.append("필수: 장면 %d build에 nodes 필요" % (i + 1))
+        ratio = (c.get("meta") or {}).get("ratio", "16:9")
+        shown_here = s.get("only") in (None, ratio)
+        if t == "build" and shown_here and ratio == "9:16" and len(s.get("nodes") or []) > 3:
+            warn.append("장면 %d 숏폼판 build 노드가 %d개: 3개 이하로 줄이거나 \"only\": \"16:9\"" % (i + 1, len(s.get("nodes") or [])))
+        if t == "list":
+            for it in s.get("items") or []:
+                if len(str(it.get("title") or "")) > 10:
+                    warn.append("장면 %d list 제목이 깁니다(10자 이내 권장): %s" % (i + 1, it.get("title")))
         if t in ("focus",) and not s.get("img"):
             warn.append("필수: 장면 %d focus에 img 필요" % (i + 1))
         for b in s.get("beats") or []:
@@ -293,7 +301,9 @@ def lint(c, warn):
     dash = [t[:40] for t in texts if "\u2014" in t]
     if dash:
         warn.append("긴 줄표(—) %d곳: %s" % (len(dash), dash[:3]))
-    refs = set(re.findall(r"@([A-Za-z0-9_\-]+)", json.dumps(c, ensure_ascii=False)))
+    _all = []
+    walk_strings({k: v for k, v in c.items() if k != "images"}, _all)
+    refs = set(s[1:] for s in _all if re.fullmatch(r"@[A-Za-z0-9_\-]+", s or ""))
     missing = sorted(r for r in refs if r not in (c.get("images") or {}))
     if missing:
         warn.append("images에 없는 참조: %s" % missing)

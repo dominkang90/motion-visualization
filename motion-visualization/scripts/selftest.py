@@ -91,6 +91,19 @@ if "--browser" in sys.argv:
                                 encoding="utf-8", errors="replace", env=ENV)
             o2 = p2.stdout
             rec("설명 영상 화면: 실패·경고 0(누름 영역·대비·키보드 포함)", "결과: 실패 0 / 경고 0" in o2 and "설명 영상 명암 대비" in o2)
+            # 자유 디자인(stage) 화면 검사: 일부러 넣은 겹침·넘침·9:16 자막 위치를 잡는가, 정상 예시는 조용한가
+            sb = subprocess.run([sys.executable, os.path.join(HERE, "stage_build.py"), os.path.join(FX, "stage-bad.html"), "-o",
+                                 os.path.join(OUT, "stage-bad.html"), "--ratio", "9:16"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+            o3 = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(OUT, "stage-bad.html"), "--shots", os.path.join(OUT, "sb")],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV).stdout
+            rec("자유 디자인: 글자 겹침 → 경고", "[WARN]" in o3 and "글자끼리 겹침" in o3 and "겹침 없음" not in o3.split("글자끼리")[1][:6])
+            rec("자유 디자인: 글자 넘침 → 경고", "상자 넘침" in o3)
+            rec("자유 디자인: 9:16 자막 아래 위험영역 → 경고", "9:16 자막" in o3)
+            sg = subprocess.run([sys.executable, os.path.join(HERE, "stage_build.py"), os.path.join(ROOT, "examples", "stage", "dark-tech-agents.html"), "-o",
+                                 os.path.join(OUT, "stage-good.html")], capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV)
+            o4 = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(OUT, "stage-good.html"), "--shots", os.path.join(OUT, "sg")],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENV).stdout
+            rec("자유 디자인 예시: 겹침·넘침 경고 없음, 실패 0", "글자끼리 겹침 없음" in o4 and "글자 넘침·잘림 없음" in o4 and "결과: 실패 0" in o4)
     except ImportError:
         rec("화면 점검(check.py)", None, "Playwright 없음")
 else:
